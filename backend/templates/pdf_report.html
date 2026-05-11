@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Meet IQ Intelligence Report</title>
+    <style>
+        @page {
+            margin: 2cm;
+            @bottom-right {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 9pt;
+                color: #64748b;
+            }
+        }
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            color: #1e293b;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            border-bottom: 2px solid #7c3aed;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: 24pt;
+            font-weight: bold;
+            color: #7c3aed;
+        }
+        .meeting-title {
+            font-size: 20pt;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #0f172a;
+        }
+        .metadata {
+            font-size: 10pt;
+            color: #64748b;
+            margin-top: 5px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .section-title {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #7c3aed;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 15px;
+            border-left: 4px solid #7c3aed;
+            padding-left: 10px;
+        }
+        .summary {
+            background-color: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 11pt;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th {
+            background-color: #f1f5f9;
+            text-align: left;
+            padding: 12px;
+            font-size: 10pt;
+            font-weight: bold;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        td {
+            padding: 12px;
+            font-size: 10pt;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 8pt;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge-high { background-color: #fee2e2; color: #b91c1c; }
+        .badge-medium { background-color: #fef3c7; color: #92400e; }
+        .badge-low { background-color: #dcfce7; color: #15803d; }
+        .decision-item {
+            display: flex;
+            margin-bottom: 12px;
+            padding: 10px;
+            background-color: #f0f9ff;
+            border-radius: 6px;
+            border-left: 3px solid #0ea5e9;
+        }
+        .decision-number {
+            font-weight: bold;
+            color: #0369a1;
+            margin-right: 10px;
+        }
+        .footer {
+            margin-top: 50px;
+            font-size: 8pt;
+            color: #94a3b8;
+            text-align: center;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Meet IQ</div>
+        <div class="meeting-title">{{ meeting.name }}</div>
+        <div class="metadata">
+            Date: {{ meeting.meeting_date|default:meeting.created_at|date:"F j, Y" }} | 
+            Language: {{ meeting.language }} | 
+            Confidence: {{ meeting.stt_confidence|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Executive Summary</div>
+        <div class="summary">
+            {{ meeting.summary }}
+        </div>
+    </div>
+
+    {% if meeting.action_items.all %}
+    <div class="section">
+        <div class="section-title">Action Items</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 50%">Task</th>
+                    <th>Owner</th>
+                    <th>Deadline</th>
+                    <th>Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in meeting.action_items.all %}
+                <tr>
+                    <td>{{ item.task }}</td>
+                    <td>{{ item.owner }}</td>
+                    <td>{{ item.deadline|default:"None" }}</td>
+                    <td>
+                        <span class="badge badge-{{ item.priority|lower }}">
+                            {{ item.priority }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if meeting.key_decisions.all %}
+    <div class="section">
+        <div class="section-title">Key Decisions</div>
+        {% for decision in meeting.key_decisions.all %}
+        <div class="decision-item">
+            <span class="decision-number">{{ forloop.counter }}</span>
+            <span>{{ decision.decision }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        Generated by Meet IQ — AI-Powered Meeting Intelligence<br>
+        &copy; {{ now|date:"Y" }} Meet IQ. All rights reserved.
+    </div>
+</body>
+</html>
